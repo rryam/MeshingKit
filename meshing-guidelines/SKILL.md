@@ -465,6 +465,7 @@ final class MyViewModel: ObservableObject {
 - All public types conform to `Sendable` for concurrency safety
 - Tests use Swift Testing framework with `#expect` macro
 - Template files are excluded from SwiftLint (see `.swiftlint.yml`) due to size
+- CI runs on GitHub Actions (see `.github/workflows/ci.yml`)
 - Video export uses streaming approach (memory-efficient)
 - PredefinedTemplate uses NaturalLanguage for smart search
 
