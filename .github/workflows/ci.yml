@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+      - name: Get the Metal toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
+      - name: Lint
+        run: |
+          command -v swiftlint || brew install swiftlint
+          swiftlint lint --strict
+      - name: Test
+        run: swift test
+      - name: Build the demo app
+        run: |
+          for destination in 'generic/platform=macOS' 'generic/platform=iOS Simulator'; do
+            xcodebuild build -quiet -project Sources/Meshin/Meshin.xcodeproj -scheme Meshin \
+              -destination "$destination" -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO
+          done
